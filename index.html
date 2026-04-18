@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zodiac Date Selector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .zodiac-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .sign-button {
+            padding: 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .sign-button:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .sign-button.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .sign-name {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .sign-dates {
+            display: block;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button.clear-btn {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        button.clear-btn:hover {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        button.select-date-btn {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        button.select-date-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        button.select-date-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .selected-info {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2c3e50;
+            margin-top: 15px;
+        }
+
+        .emoji {
+            font-size: 18px;
+            margin-right: 5px;
+        }
+
+        .input-section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px solid #e8e8e8;
+        }
+
+        .input-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .placement-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .placement-select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .placement-select:hover {
+            border-color: #667eea;
+        }
+
+        .placement-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-chart-btn {
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .submit-chart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-chart-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chart-display {
+            background: #f0f4ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .chart-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .placements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .placement-card {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+
+        .placement-card-label {
+            font-size: 11px;
+            color: #999;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .placement-card-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .placement-card-emoji {
+            display: block;
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        .dodecagon-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        .dodecagon {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .zodiac-position {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            top: 0;
+            left: 0;
+            clip-path: polygon(80% 42%, 100% 36.6%, 100% 63.4%, 80% 58%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: grab;
+            transition: all 0.3s ease;
+            transform-origin: 50% 50%;
+        }
+
+        .zodiac-position:hover {
+            background: linear-gradient(135deg, #7b8ee0 0%, #8b5ab2 100%);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .zodiac-position.drop-target {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            box-shadow: inset 0 0 20px rgba(255, 193, 7, 0.5);
+        }
+
+        .zodiac-content-wrapper {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+            width: 60px;
+            height: 20%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zodiac-sign-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .zodiac-planet {
+            font-size: 14px;
+            margin-top: 1px;
+            display: flex;
+            gap: 1px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .zodiac-planet svg, 
+        .planet-symbol svg,
+        .legend-icon svg {
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .zodiac-planet span {
+            display: inline-block;
+            cursor: grab;
+            transition: all 0.2s ease;
+            filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.3));
+            width: 16px;
+            height: 16px;
+        }
+
+        .zodiac-planet span:active {
+            cursor: grabbing;
+        }
+
+        .zodiac-planet span:hover {
+            transform: scale(1.3);
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+        }
+
+        .planet-symbols {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .planet-symbol {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: grab;
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+
+        .planet-symbol:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .planet-symbol.placed {
+            display: none;
+        }
+
+        .chart-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-icon {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            color: white;
+            font-size: 16px;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <h1>Enter your Date of Birth</h1>
+        <p class="subtitle">Enter your astrological placements</p>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="input-title">Enter Your Chart Placements:</div>
+            <p class="subtitle" style="margin-bottom: 20px; margin-top: 0;">Drag planet symbols onto the zodiac wheel</p>
+            
+            <!-- Planet Symbols -->
+            <div class="planet-symbols" id="planetSymbols">
+                <div class="planet-symbol" draggable="true" data-planet="sun" title="Sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+                <div class="planet-symbol" draggable="true" data-planet="moon" title="Moon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 9.75 9.75 0 0 1-9-9Z" fill="currentColor"/></svg></div>
+                <div class="planet-symbol" draggable="true" data-planet="mercury" title="Mercury"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="15" r="4"/><path d="M12 11V7M9 4a3 3 0 0 1 6 0M12 19v3M9 21h6"/></svg></div>
+                <div class="planet-symbol" draggable="true" data-planet="venus" title="Venus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg></div>
+                <div class="planet-symbol" draggable="true" data-planet="mars" title="Mars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="14" r="5"/><path d="M14 10l5-5M14 5h5v5"/></svg></div>
+                <div class="planet-symbol" draggable="true" data-planet="jupiter" title="Jupiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M7 14h8M7 10c0-3 2-4 4-4"/></svg></div>
+                <div class="planet-symbol" draggable="true" data-planet="saturn" title="Saturn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 5v13c0 2 1 3 3 3M8 8h6M10 15h5M13 13V5c0-1-1-2-2-2"/></svg></div>
+            </div>
+
+            <!-- Dodecagon Zodiac Wheel -->
+            <div class="dodecagon-container">
+                <div class="dodecagon" id="dodecagon"></div>
+            </div>
+
+            <!-- Legend -->
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+                    <span>Sun</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 9.75 9.75 0 0 1-9-9Z" fill="currentColor"/></svg></div>
+                    <span>Moon</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="15" r="4"/><path d="M12 11V7M9 4a3 3 0 0 1 6 0M12 19v3M9 21h6"/></svg></div>
+                    <span>Mercury</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg></div>
+                    <span>Venus</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="14" r="5"/><path d="M14 10l5-5M14 5h5v5"/></svg></div>
+                    <span>Mars</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M7 14h8M7 10c0-3 2-4 4-4"/></svg></div>
+                    <span>Jupiter</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 5v13c0 2 1 3 3 3M8 8h6M10 15h5M13 13V5c0-1-1-2-2-2"/></svg></div>
+                    <span>Saturn</span>
+                </div>
+            </div>
+
+            <button class="submit-chart-btn" id="submitChartBtn" style="margin-top: 15px; width: 100%;">Submit Birth Chart</button>
+        </div>
+
+        <!-- Date Selection Section -->
+        <div class="input-section" id="dateSelectionSection" style="display: none;">
+            <div class="input-title">Select Your Birth Date:</div>
+            <div class="input-group">
+                <label>📅 Birth Date:</label>
+                <select id="birthDateSelect" class="placement-select">
+                    <option value="">Select a date...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button class="clear-btn" id="clearBtn">Clear Chart</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
